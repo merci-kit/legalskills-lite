@@ -1,0 +1,24 @@
+{
+  "name": "legalskills-lite-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static bilingual documentation site for legalskills-lite, built with Merci UI.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "merci-ui": "file:../../../merci-ui",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0"
+  }
+}
