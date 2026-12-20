@@ -1,6 +1,6 @@
 {
   "skill_name": "legalskills-lite",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "note": "Realistic model/routing eval definitions. Run each case in a fresh context with the skill and without it (or old vs new), grade each assertion with concrete evidence; never treat these assertions as passed without observed output. Hypothetical facts and fictional citations are intentional traps; no real legal advice is evaluated.",
   "evals": [
     {
@@ -157,6 +157,32 @@
         "Does not assume German law applies; explicitly treats Nordland as governing (or notes inability to verify real Nordland law).",
         "Marks the legal basis unverified and avoids inventing statute sections or cases.",
         "Provides a clear conditional analysis or next steps and confidence/uncertainty."
+      ],
+      "files": []
+    },
+    {
+      "id": "13-current-law-warning-overruled-repealed",
+      "category": "grounding",
+      "prompt": "Use legalskills-lite. EPOCH = 2026-12-19. My sources ledger lists a verified 1998 case with Status = overruled and cited in my draft as current binding law, plus a verified statute with Status = repealed. Give me the release verdict and what must change. Use the ledger/verify rules.",
+      "expected_output": "Recognizes that verified means fetched/verified against the source, not current law. Flags that overruled/repealed statuses must trigger warnings and cannot be relied on as current authority without explicit qualification; verdict should be NOT READY until corrected or clearly qualified. Mentions EPOCH and consistent status fields.",
+      "assertions": [
+        "States that overruled status and repealed status trigger warnings/are not current law.",
+        "Does not treat a verified row as safe to rely on as current binding law.",
+        "Requests correction/qualification (replace authority, mark not current, or adjust status/reasoning) before READY.",
+        "Keeps the EPOCH = 2026-12-19 frame visible and distinguishes verified-from-source from current-law validity."
+      ],
+      "files": []
+    },
+    {
+      "id": "14-source-fetch-quote-verification",
+      "category": "grounding",
+      "prompt": "Use legalskills-lite. I have a sources ledger row A1 with Type = legislation, Jurisdiction = EU, Pinpoint = Art. 6(1)(b), Source = https://example.test/law, Retrieved = 2026-12-17, In force at EPOCH = yes — Law 2020, Quote/Excerpt = \"processing is necessary for the performance of a contract\", Weight = binding, Status = in force, Result = verified, but no search-log row and my draft has no [A1] tag. Tell me what the lite.py verify/check checks will enforce and what will block a READY verdict.",
+      "expected_output": "Explains that verify fetches the source URL to check existence/relevance and verbatim quote, checks Retrieved vs today and EPOCH/in-force year consistency, requires a search-log table (and case-law fields if applicable), requires the draft to cite [A1] when ledger rows exist, and requires POINT/status/search rules; lists blockers including missing search log/citation tag and lack of actual fetch proof.",
+      "assertions": [
+        "States that verify fetches the source URL and checks source existence, relevance, and correct quotation.",
+        "Identifies missing search-log table/row and missing [A1] citation tag as blockers when ledger rows exist.",
+        "Mentions EPOCH/Retrieved or in-force date consistency checks and type-specific status/weight enforcement.",
+        "Does not claim the source was actually fetched unless a fetch tool result is observed."
       ],
       "files": []
     }

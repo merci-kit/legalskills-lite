@@ -36,7 +36,8 @@ Some chat surfaces only accept skills through their settings page. The agent sho
 - An agent that can read files and run commands (`git`, `curl`, or a browser download).
 - A skills directory, or a working folder the agent can read when the host has none.
 - Optional: Python 3.9+ for `scripts/lite.py`. Without it the skill runs chat-only with a manual checklist.
-- No Node.js, no third-party Python packages, and no network requests from the checker.
+- Optional network access for `lite.py verify`: `read`, `scan`, and `check` make zero network requests; `verify` performs read-only HTTP(S) GET requests only to the source and search-log URLs recorded in `sources.md`. In a host without Python/network, use the host's own search/fetch/browse tool and state that deterministic fetch verification did not run.
+- No Node.js and no third-party Python packages.
 
 ## Upgrade to full `legalskills`
 

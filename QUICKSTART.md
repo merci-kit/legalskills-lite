@@ -12,10 +12,10 @@
 3. Check the output:
    - It should show `JURISDICTION`, `EPOCH`, `SIDE`, `AUDIENCE`, `LANGUAGE`, assumptions, and scope read/not read.
    - Any unverified authority must trigger `⚠ Authorities not verified: <n of m>`.
-   - If Python/chat-only mode applies, it must say `Deterministic lite.py check: not run (...)`.
+   - If Python/chat-only mode applies, it must say `Deterministic lite.py check: not run (...)`; if fetch verification did not run, it must not claim sources were fetched/verified.
    - Optional local scripts:
      ```bash
      python3 skills/legalskills-lite/scripts/lite.py scan received.docx --json
-     python3 skills/legalskills-lite/scripts/lite.py check draft.md --sources sources.md --json
+     python3 skills/legalskills-lite/scripts/lite.py verify draft.md --sources sources.md --json
      python3 skills/legalskills-lite/scripts/lite.py check final.md --outbound --json
      ```

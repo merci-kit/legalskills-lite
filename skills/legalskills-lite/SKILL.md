@@ -4,7 +4,7 @@ description: "Lite legal workflow for everyday matters: frame the question, grou
 license: Apache-2.0
 compatibility: "Works as an Agent Skills folder in Claude Desktop/Code, ChatGPT Work/Chat (where skills are enabled), Gemini app (upload; chat-only mode if scripts are restricted), Antigravity, and OpenCode. Python 3 is optional for scripts/lite.py; all checks have a manual fallback."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   category: legal-workflow-lite
 ---
 
@@ -12,14 +12,14 @@ metadata:
 
 A compact, single-skill legal workflow covering the essential path: **Frame -> Ground -> Reason -> Draft -> Verify**. It favours primary-source grounding, explicit unknowns, minimum intervention, and a clean outbound deliverable. A qualified lawyer remains responsible; this is not legal advice.
 
-> **Permissions & side effects:** Reads user-supplied `.md`, `.txt`, `.markdown`, or `.docx` files via optional local `scripts/lite.py` (Python 3 stdlib, no network); may use the host's web search/fetch/browse tool if available for anonymised retrieval; writes only user-confirmed working files (`draft.md`, `sources.md`, or requested output path); never creates hidden docket folders, never sends external messages, and never modifies source files. Always make a separate clean outbound copy rather than overwriting the working draft.
+> **Permissions & side effects:** Reads user-supplied `.md`, `.txt`, `.markdown`, or `.docx` files via optional local `scripts/lite.py` (Python 3 stdlib); `read`, `scan`, and `check` make zero network requests, while `verify` performs read-only HTTP(S) GET requests to ledger and search-log source URLs to confirm existence, relevance, and quotations. May use the host's web search/fetch/browse tool if available for anonymised retrieval. Writes only user-confirmed working files (`draft.md`, `sources.md`, or requested output path); never creates hidden docket folders, never sends external messages, and never modifies source files. Always make a separate clean outbound copy rather than overwriting the working draft.
 
 ## Operating modes
 
 Choose one and say which you are using:
 
-- **Chat-only (no files or no code runtime):** answer in chat without creating files. Put source details and citations inline, keep the exact unverified-authority banner when needed, and run the checklist manually. End with: `Deterministic lite.py check: not run (chat-only mode)`.
-- **Standard (working files and optional script runtime):** keep `draft.md` and `sources.md` in a user-confirmed working location, create a separate clean outbound copy, and run the local checks. `scripts/lite.py` is relative to this skill's directory (use the skill base directory provided by the host). If Python is unavailable, perform the same checks manually and state visibly: `Deterministic lite.py check: not run (Python unavailable)`.
+- **Chat-only (no files or no code runtime):** answer in chat without creating files. Put source details and citations inline, keep the exact unverified-authority banner when needed, and run the checklist manually. If the host has a fetch/browse tool, still fetch and read the primary source and verify the quote before relying on it; if not, mark it unverified. End with: `Deterministic lite.py check: not run (chat-only mode)`.
+- **Standard (working files and optional script runtime):** keep `draft.md` and `sources.md` in a user-confirmed working location, create a separate clean outbound copy, and run `check`/`verify`. `scripts/lite.py` is relative to this skill's directory (use the skill base directory provided by the host). If Python or network access is unavailable, perform the same checks manually and state visibly: `Deterministic lite.py check: not run (Python unavailable)` or `Deterministic lite.py verify: not run (network/Python unavailable)` as applicable; never claim a fetch-verified pass without actually fetching.
 
 ## When to use Lite vs Full
 
@@ -59,24 +59,33 @@ For each relied-on fact record the source anchor and what was actually checked: 
 
 Use the jurisdiction's recognised official/primary sources: official gazette or legislation portal, court registry, regulator, and official publisher. If official text is inaccessible, subscription-only, non-digitised, or in another language, use user-supplied official copies or mark it unverified; never treat a secondary summary as verified primary law. Open and read the source, not only a snippet. Verify by type:
 
-- **Legislation:** official consolidated text in force at `EPOCH`, article/pinpoint, version/transitional rule.
-- **Case law:** official full text, court/date/pinpoint, ratio vs obiter, subsequent treatment (`good law`/`overruled` or the closest local equivalent); weight (`binding`/`persuasive`) depends on the jurisdiction and court level.
-- **Doctrine:** author/title/edition/page and publisher/DOI/library source; weight is `persuasive` or `commentary` only, never binding.
-- **Regulator guidance:** official publication/version/scope; weight is `regulator guidance`, not binding.
+- **Legislation:** official consolidated text in force at `EPOCH`, article/pinpoint, version/transitional rule. Status is type-specific (`in force | amended | repealed | superseded | doubted`); `amended`, `repealed`, `superseded`, `doubted` trigger a warning and cannot be relied on as current law without explicit qualification.
+- **Case law:** official full text, court/date/pinpoint, **ratio vs obiter** (`Ratio / Obiter` = `ratio` or `obiter`), **subsequent treatment** referencing a verified search log (`N1`...), **court weight** (`Court` plus `Weight = binding | persuasive` depending on jurisdiction and court level), and **citator status** (`checked clear | negative treatment | no public citator`). Status is type-specific (`good law | overruled | superseded | doubted`); `overruled`/`doubted`/`superseded` trigger a warning and require the `Subsequent Treatment` to describe the overruling/negative treatment.
+- **Doctrine:** author/title/edition/page and publisher/DOI/library source; weight is `persuasive` or `commentary` only, never binding; status `current | superseded | doubted`.
+- **Regulator guidance:** official publication/version/scope; weight is `regulator guidance`, not binding; status `current | amended | withdrawn | superseded | doubted`.
 
-Search explicitly for contrary authority, exceptions, amendments, and overruling decisions. A negative claim ("no deadline", "not applicable") needs a search log: `Scope | Terms | Period | Date | Result`. If law or facts are unavailable, say so and mark the deliverable with a degradation note; never fill gaps from memory. Keep operative quotes in the original language and label any translation as a translation.
+Search explicitly for contrary authority, exceptions, amendments, and overruling decisions. A negative claim ("no deadline", "not applicable") needs a search log row in `sources.md` (`ID | Jurisdiction | Scope | Terms | Period | Date | Result | Source | Retrieved | Verified`) with a fetchable source URL and `Verified = verified`; referenced search logs (`N1`, ...) must exist, be verified, and match the source's jurisdiction. If law or facts are unavailable, say so and mark the deliverable with a degradation note; never fill gaps from memory. Keep operative quotes in the original language and label any translation as a translation.
+
+### General search-and-fetch connector procedure
+
+For every matter with legal research, use the host's search and fetch capability. Using your search tool and URL fetch tool (where available), collect the legislation, case law, and doctrinal sources for the jurisdiction detected. Break down the uploaded documents and user input into topics and legal categories. Then search for potentially relevant legislation, case law, and doctrinal sources. Fetch them, analyze them, and use the relevant parts within your reasoning. Keep queries anonymised (never include client/counterparty names, emails, amounts, contract IDs, or local paths). Record each source and search log in `sources.md`; if no search/fetch tool is available, rely on user-supplied official copies and mark every unverifiable item unverified. Do not claim fetch verification for a source you did not actually fetch.
 
 ### Compact source ledger (`sources.md`)
 
-For standard matters with legal authorities, keep one small Markdown table; for quick chat answers a compact inline table or inline citations are enough (state that the deterministic ledger check did not run):
+For standard matters with legal authorities, keep two small Markdown tables in `sources.md`: the authority table and the search-log table; for quick chat answers a compact inline table or inline citations are acceptable (state that the deterministic ledger/verify checks did not run).
 
 ```markdown
-| ID | Citation | Proposition | Type | Source | Retrieved | In force at EPOCH | Quote / Excerpt | Weight | Status | Result |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Art. 6(1)(b) GDPR | Contract performance legal basis | legislation | https://eur-lex.europa.eu/... | 2026-12-17 | yes — Regulation (EU) 2016/679 in force since 2018-05-25 | "processing is necessary for the performance of a contract..." | binding | in force | verified |
+| ID | Jurisdiction | Citation | Proposition | Type | Pinpoint | Source | Retrieved | In force at EPOCH | Quote / Excerpt | Weight | Status | Court | Ratio / Obiter | Subsequent Treatment | Citator Status | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | EU | Art. 6(1)(b) GDPR | Contract performance legal basis | legislation | Art. 6(1)(b) | https://eur-lex.europa.eu/... | 2026-12-17 | yes — Regulation (EU) 2016/679 in force since 2018-05-25 | "processing is necessary for the performance of a contract..." | binding | in force | n/a | n/a | n/a | n/a | verified |
+| A2 | EU | Case 1/2020 | Illustrative holding | case_law | para 12 | https://court.example/1 | 2026-12-17 | yes — judgment 2020 | "the controller bore the burden" | persuasive | good law | Court of Example | ratio | No negative treatment found — search log N1 | checked clear | verified |
+
+| ID | Jurisdiction | Scope | Terms | Period | Date | Result | Source | Retrieved | Verified |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| N1 | EU | GDPR processing legal basis | GDPR contract performance | 2016-2026 | 2026-12-17 | no contrary authority found | https://eur-lex.europa.eu/search?q=GDPR | 2026-12-17 | verified |
 ```
 
-Allowed values: `Type` in `legislation | case_law | doctrine | guidance`; `Weight` in `binding | persuasive | regulator guidance | commentary`; `Status` in `in force | good law | amended | repealed | superseded | overruled | doubted` (use the closest local equivalent or mark unverified); `Result` in `verified | partial | unverified | failed`. Every column is required and audited for every row. A `verified` row needs a source that is not memory, an ISO `Retrieved` date, `In force at EPOCH` starting with `yes` or `partly` plus version/date detail, an operative quote/excerpt, valid weight/status, and type-weight compatibility. Doctrine cannot be `binding`; `guidance` cannot be `binding`; `legislation` cannot be `commentary`. Cite working drafts as `[A1]`, `[A2]`; if any cited row is not `verified`, add the exact banner `⚠ Authorities not verified: <n of m>` where `n` is cited non-verified rows and `m` is total cited rows. If no source is verified, do not present the proposition as settled law.
+Allowed values: `Type` in `legislation | case_law | doctrine | guidance`; `Weight` in `binding | persuasive | regulator guidance | commentary`; `Result` in `verified | partial | unverified | failed`. Every column is required and audited for every row. A `verified` row needs a non-memory `http(s)://` source URL, an ISO `Retrieved` date not after today, `In force at EPOCH` starting with `yes` or `partly` plus version/date detail whose dates/years are not after `EPOCH`, a non-placeholder `Jurisdiction` and `Pinpoint`, an operative quote/excerpt, valid type-specific status, weight compatibility, and complete case-law fields where applicable. The artifact must declare `EPOCH = YYYY-MM-DD`. Doctrine cannot be `binding`; `guidance` cannot be `binding`; `legislation` cannot be `commentary`. Cite working drafts as `[A1]`, `[A2]`; if the ledger has rows, the draft must cite at least one `[A<n>]` (a draft with no tags is only acceptable when no sources are in the ledger). If any cited row is not `verified`, add the exact banner `⚠ Authorities not verified: <n of m>` where `n` is cited non-verified rows and `m` is total cited rows. If no source is verified, do not present the proposition as settled law.
 
 ## 3. Draft — simple deliverable shapes
 
@@ -117,14 +126,14 @@ Voice and preservation rules:
    - answer/recommendation stays within client authority and stated risk appetite;
    - outbound copy contains no internal markers, provenance tags, unresolved blanks, local paths, raw HTML comments, or drafting artifacts.
 2. **Fix once:** correct valid findings, then re-check touched sections. Never drop a finding silently; record why a point is rejected if relevant.
-3. **Run deterministic lite check** (standard mode; resolve `scripts/lite.py` relative to this skill's directory):
+3. **Run deterministic lite checks** (standard mode; resolve `scripts/lite.py` relative to this skill's directory):
    ```bash
-   python3 scripts/lite.py check <draft.md> --sources <sources.md> --json
+   python3 scripts/lite.py verify <draft.md> --sources <sources.md> --json
    python3 scripts/lite.py check <final-outbound.md> --outbound --json
    ```
-   - `--sources` audits the ledger table including required `Type`, all-row field validity, conjunctive `verified` rules, citations, and the unverified-authority banner.
+   - `verify` runs the full ledger audit **and fetches** every verified source URL and search-log source URL (read-only HTTP(S) GET, stdlib), checking that each source exists, is relevant to its citation/pinpoint/court/jurisdiction/proposition, and contains the quoted excerpt verbatim (punctuation-only differences tolerated). It also checks `EPOCH`/`Retrieved` consistency, type-specific statuses and warnings for repealed/amended/overruled/superseded/doubted/withdrawn authorities, case-law fields (Court, Ratio/Obiter, Subsequent Treatment + N-reference, Citator Status), search-log fields/cross-references, and that a draft with ledger rows cites at least one source. `check --sources` performs the same offline schema checks without fetching, for quick pre-checks when network use is not appropriate.
    - `--outbound` rejects internal/confidential markers, provenance tags `[A1]`/`[F1]`/`[DOC]`/`[AUTH:...]`, tracked-change/comment markers `[INS:...]`/`[DEL:...]`/`[MOVE ...]`/`[HIDDEN:...]`/`[COMMENT ...]`, unresolved `[BLANK:]`/`[TO VERIFY]` markers, local paths (`/Users/`, `/home/`, `/tmp/`, `/private/var/`, `~/`, drive paths), HTML comments, raw `<br>`, and malformed bullets. Run it on the clean outbound copy, not the working draft with citations.
-   - If Python is unavailable or you are in chat-only mode, perform the same checks manually and state visibly that deterministic `lite.py check` did not run. Never describe a manual checklist as a deterministic pass.
+   - If Python or network access is unavailable or you are in chat-only mode, perform the same checks manually (or use host fetch/browse tools to verify sources) and state visibly what did not run. Never describe a manual checklist as a deterministic or fetch-verified pass.
 4. **Issue verdict:** `READY` (checks pass, no open blocking items), `READY WITH FIXES` (only enumerated minor/user-fillable items remain), or `NOT READY` (leaking marker, unverified load-bearing authority, unresolved blocking fact, or failed check). List residual risks and unsupported scope. Never send or file anything without explicit lawyer approval; present any proposed message/transmittal separately as awaiting approval.
 
 ## Lite boundaries

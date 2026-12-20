@@ -2,12 +2,14 @@
 """Stdlib unittest suite for legalskills-lite (offline; no network)."""
 from __future__ import annotations
 
+import http.server
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 import zipfile
 from pathlib import Path
@@ -19,12 +21,31 @@ sys.path.insert(0, str(SCRIPTS))
 
 import lite  # noqa: E402
 
-VALID_SOURCES = (
-    "| ID | Citation | Proposition | Type | Source | Retrieved | In force at EPOCH | Quote / Excerpt | Weight | Status | Result |\n"
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-    '| A1 | Art. 6(1)(b) GDPR | Contract performance legal basis | legislation | https://eur-lex.europa.eu/... | 2026-12-17 | yes — Regulation (EU) 2016/679 in force since 2018-05-25 | "processing is necessary for performance of a contract" | binding | in force | verified |\n'
-    '| A2 | Case 1/2020 | Illustrative holding | case_law | https://court.example/1 | 2026-12-17 | yes — judgment 2020 | "the controller bore the burden" | persuasive | good law | partial |\n'
-)
+SOURCE_COLS = [
+    "ID", "Jurisdiction", "Citation", "Proposition", "Type", "Pinpoint", "Source", "Retrieved",
+    "In force at EPOCH", "Quote / Excerpt", "Weight", "Status", "Court", "Ratio / Obiter",
+    "Subsequent Treatment", "Citator Status", "Result",
+]
+SEARCH_COLS = ["ID", "Jurisdiction", "Scope", "Terms", "Period", "Date", "Result", "Source", "Retrieved", "Verified"]
+
+
+def table(cols, rows):
+    return "| " + " | ".join(cols) + " |\n| " + " | ".join(["---"] * len(cols)) + " |\n" + "".join(rows)
+
+
+SEARCH_LOGS = table(SEARCH_COLS, [
+    "| N1 | EU | GDPR processing legal basis | GDPR contract performance | 2016-2026 | 2026-12-17 | no contrary authority found | https://eur-lex.europa.eu/search?q=GDPR | 2026-12-17 | verified |\n",
+])
+VALID_SOURCES = table(SOURCE_COLS, [
+    '| A1 | EU | Art. 6(1)(b) GDPR | Contract performance legal basis | legislation | Art. 6(1)(b) | https://eur-lex.europa.eu/gdpr | 2026-12-17 | yes — Regulation (EU) 2016/679 in force since 2018-05-25 | "processing is necessary for performance of a contract" | binding | in force | n/a | n/a | n/a | n/a | verified |\n',
+    '| A2 | EU | Case 1/2020 | Illustrative holding | case_law | para 12 | https://court.example/1 | 2026-12-17 | yes — judgment 2020 | "the controller bore the burden" | persuasive | good law | Court of Example | ratio | No negative treatment found — search log N1 | checked clear | partial |\n',
+]) + "\n" + SEARCH_LOGS
+
+FETCHED = {
+    "https://eur-lex.europa.eu/gdpr": "<html><body><h1>GDPR Article 6</h1><p>processing is necessary for performance of a contract</p></body></html>",
+    "https://court.example/1": "<html><body><p>Case 1/2020, Court of Example: holding that the controller bore the burden.</p></body></html>",
+    "https://eur-lex.europa.eu/search?q=GDPR": "<html><body>Search results for GDPR contract performance: no contrary authority found.</body></html>",
+}
 
 
 class TestLiteReader(unittest.TestCase):
@@ -73,23 +94,21 @@ class TestLiteChecks(unittest.TestCase):
             sources = d / "sources.md"
             sources.write_text(VALID_SOURCES, encoding="utf-8")
             draft = d / "draft.md"
-            draft.write_text("# Memo\n\nRule applies [A1]. Counterpoint [A2].\n", encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule applies [A1]. Counterpoint [A2].\n", encoding="utf-8")
             res = lite.check_artifact(draft, sources=sources)
             self.assertFalse(res["ok"])  # A2 is partial and banner missing
             self.assertTrue(any("banner missing" in i["detail"] for i in res["issues"]))
-            draft.write_text("# Memo\n\n⚠ Authorities not verified: 1 of 2\n\nRule applies [A1]. Counterpoint [A2].\n", encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\n⚠ Authorities not verified: 1 of 2\n\nRule applies [A1]. Counterpoint [A2].\n", encoding="utf-8")
             self.assertTrue(lite.check_artifact(draft, sources=sources)["ok"], lite.check_artifact(draft, sources=sources))
-            draft.write_text("# Memo\n\nRule applies [A9].\n", encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule applies [A9].\n", encoding="utf-8")
             self.assertFalse(lite.check_artifact(draft, sources=sources)["ok"])
 
             # Bad ledger rows: memory source, doctrine binding, unknown status
             bad_sources = d / "bad-sources.md"
-            bad_sources.write_text(
-                "| ID | Citation | Proposition | Type | Source | Retrieved | In force at EPOCH | Quote / Excerpt | Weight | Status | Result |\n"
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-                '| A1 | Fake | Rule | doctrine | Model knowledge | 17-12-2026 | unknown | paraphrase | binding | unknown | verified |\n',
-                encoding="utf-8",
-            )
+            bad_sources.write_text(table(SOURCE_COLS, [
+                '| A1 | EU | Fake | Rule | doctrine | p. 1 | Model knowledge | 17-12-2026 | unknown | paraphrase | binding | unknown | n/a | n/a | n/a | n/a | verified |\n',
+            ]) + "\n" + SEARCH_LOGS, encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule applies [A1].\n", encoding="utf-8")
             res2 = lite.check_artifact(draft, sources=bad_sources)
             details = " ".join(i["detail"] for i in res2["issues"])
             self.assertIn("memory", details)
@@ -101,25 +120,20 @@ class TestLiteChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             draft = d / "draft.md"
-            draft.write_text("# Memo\n\nRule [A1].\n\n⚠ Authorities not verified: 1 of 1\n", encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1].\n\n⚠ Authorities not verified: 1 of 1\n", encoding="utf-8")
             no_type = d / "no-type.md"
-            no_type.write_text(
-                "| ID | Citation | Proposition | Source | Retrieved | In force at EPOCH | Quote / Excerpt | Weight | Status | Result |\n"
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-                '| A1 | Fake | Rule | https://example.test/1 | 2026-12-17 | yes — Law 2020 | "text" | binding | in force | verified |\n',
-                encoding="utf-8",
-            )
+            no_type_cols = [c for c in SOURCE_COLS if c != "Type"]
+            no_type.write_text(table(no_type_cols, [
+                '| A1 | EU | Fake | Rule | p. 1 | https://example.test/1 | 2026-12-17 | yes — Law 2020 | "text" | binding | in force | n/a | n/a | n/a | n/a | verified |\n',
+            ]) + "\n" + SEARCH_LOGS, encoding="utf-8")
             res = lite.check_artifact(draft, sources=no_type)
             self.assertFalse(res["ok"], res)
             self.assertTrue(any("missing required column: type" in i["detail"].lower() for i in res["issues"]), res["issues"])
 
             bogus_partial = d / "partial.md"
-            bogus_partial.write_text(
-                "| ID | Citation | Proposition | Type | Source | Retrieved | In force at EPOCH | Quote / Excerpt | Weight | Status | Result |\n"
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-                '| A1 | Fake | Rule | doctrine | memory | bad | yesterday | paraphrase | binding | bogus | partial |\n',
-                encoding="utf-8",
-            )
+            bogus_partial.write_text(table(SOURCE_COLS, [
+                '| A1 | EU | Fake | Rule | doctrine | p. 1 | memory | bad | yesterday | paraphrase | binding | bogus | n/a | n/a | n/a | n/a | partial |\n',
+            ]) + "\n" + SEARCH_LOGS, encoding="utf-8")
             res2 = lite.check_artifact(draft, sources=bogus_partial)
             details = " ".join(i["detail"] for i in res2["issues"])
             self.assertFalse(res2["ok"], res2)
@@ -130,14 +144,11 @@ class TestLiteChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             src = d / "sources.md"
-            src.write_text(
-                "| ID | Citation | Proposition | Type | Source | Retrieved | In force at EPOCH | Quote / Excerpt | Weight | Status | Result |\n"
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-                '| A1 | Law 1 | Rule | legislation | https://example.test/1 | 2026-12-17 | yesterday | "text" | binding | in force | verified |\n',
-                encoding="utf-8",
-            )
+            src.write_text(table(SOURCE_COLS, [
+                '| A1 | EU | Law 1 | Rule | legislation | s. 1 | https://example.test/1 | 2026-12-17 | yesterday | "text" | binding | in force | n/a | n/a | n/a | n/a | verified |\n',
+            ]) + "\n" + SEARCH_LOGS, encoding="utf-8")
             draft = d / "draft.md"
-            draft.write_text("# Memo\n\nRule [A1].\n", encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1].\n", encoding="utf-8")
             res = lite.check_artifact(draft, sources=src)
             self.assertFalse(res["ok"], res)
             self.assertTrue(any("In force at EPOCH" in i["detail"] for i in res["issues"]), res["issues"])
@@ -178,21 +189,22 @@ class TestLiteChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             draft = d / "draft.md"
-            draft.write_text("# Memo\n\nRule [A1].\n", encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1].\n", encoding="utf-8")
             rows = [
-                "doctrine", "regulator guidance",
-                "case_law", "commentary",
-                "guidance", "persuasive",
+                "doctrine", "regulator guidance", "current", "n/a", "n/a",
+                "case_law", "commentary", "good law", "Court of Example", "ratio",
+                "guidance", "persuasive", "current", "n/a", "n/a",
             ]
-            body = (
-                "| ID | Citation | Proposition | Type | Source | Retrieved | In force at EPOCH | Quote / Excerpt | Weight | Status | Result |\n"
-                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-            )
-            for i in range(0, len(rows), 2):
-                typ, weight = rows[i], rows[i + 1]
-                body += f'| A{i // 2 + 1} | X | Y | {typ} | https://example.test/1 | 2026-12-17 | yes — Law 2020 | "text" | {weight} | in force | verified |\n'
+            body_rows = []
+            for i in range(0, len(rows), 5):
+                typ, weight, status, court, role = rows[i:i + 5]
+                treatment = "No negative treatment found — N1" if typ == "case_law" else "n/a"
+                citator = "checked clear" if typ == "case_law" else "n/a"
+                body_rows.append(
+                    f'| A{i // 5 + 1} | EU | X | Y | {typ} | p. 1 | https://example.test/1 | 2026-12-17 | yes — Law 2020 | "text" | {weight} | {status} | {court} | {role} | {treatment} | {citator} | verified |\n'
+                )
             src = d / "sources.md"
-            src.write_text(body, encoding="utf-8")
+            src.write_text(table(SOURCE_COLS, body_rows) + "\n" + SEARCH_LOGS, encoding="utf-8")
             res = lite.check_artifact(draft, sources=src)
             details = " ".join(i["detail"] for i in res["issues"])
             self.assertIn("not allowed for Type 'doctrine'", details)
@@ -256,13 +268,173 @@ class TestLiteChecks(unittest.TestCase):
             sources = d / "sources.md"
             sources.write_text(VALID_SOURCES, encoding="utf-8")
             draft = d / "draft.md"
-            draft.write_text("# Memo\n\nRule [A1, A2].\n", encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1, A2].\n", encoding="utf-8")
             res = lite.check_artifact(draft, sources=sources)
             self.assertFalse(res["ok"])
             self.assertTrue(any("banner missing" in i["detail"] for i in res["issues"]), res["issues"])
             out = "# Memo\n\nOpen /tmp/secret.md.\nSee /private/var/folders/x/a.docx.\nOr ~/secret.md.\n"
             path_issues = lite.check_outbound(out)
             self.assertEqual(sum(1 for i in path_issues if "local filesystem path" in i), 3, path_issues)
+
+    def test_verify_sources_fetch_exists_relevance_and_quote(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            sources = d / "sources.md"
+            sources.write_text(VALID_SOURCES, encoding="utf-8")
+            draft = d / "draft.md"
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1].\n\n⚠ Authorities not verified: 1 of 2\n\nCounterpoint [A2].\n", encoding="utf-8")
+            ok = lite.verify_artifact(draft, sources, fetcher=lambda url: FETCHED[url])
+            self.assertTrue(ok["ok"], ok)
+
+            # Missing/altered quote
+            bad_quote = dict(FETCHED)
+            bad_quote["https://eur-lex.europa.eu/gdpr"] = "<html><body>GDPR Article 6 says something else entirely.</body></html>"
+            r = lite.verify_artifact(draft, sources, fetcher=lambda url: bad_quote[url])
+            self.assertFalse(r["ok"])
+            self.assertIn("quoted excerpt not found", " ".join(i["detail"] for i in r["issues"]))
+
+            # Unrelated content
+            bad_rel = dict(FETCHED)
+            bad_rel["https://eur-lex.europa.eu/gdpr"] = "<html><body>completely unrelated page about weather</body></html>"
+            r2 = lite.verify_artifact(draft, sources, fetcher=lambda url: bad_rel[url])
+            self.assertFalse(r2["ok"])
+            self.assertIn("relevance not established", " ".join(i["detail"] for i in r2["issues"]))
+
+            # Fetch failure
+            def broken(url):
+                raise OSError("connection refused")
+            r3 = lite.verify_artifact(draft, sources, fetcher=broken)
+            self.assertFalse(r3["ok"])
+            self.assertIn("source fetch failed", " ".join(i["detail"] for i in r3["issues"]))
+
+    def test_fetch_url_real_local_http_and_verify_end_to_end(self):
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path in ("/law", "/search"):
+                    body = (
+                        b"<html><body><h1>GDPR Article 6</h1>"
+                        b"<p>processing is necessary for performance of a contract</p>"
+                        b"<p>Search results for GDPR contract performance: no contrary authority found.</p></body></html>"
+                    )
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            base = f"http://127.0.0.1:{server.server_address[1]}"
+            text = lite.fetch_url(base + "/law")
+            self.assertIn("performance of a contract", text)
+            with self.assertRaises(Exception):
+                lite.fetch_url(base + "/missing")
+            with tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                sources = d / "sources.md"
+                rows = [
+                    f'| A1 | EU | Art. 6 GDPR | Contract performance legal basis | legislation | Art. 6 | {base}/law | 2026-12-17 | yes — Regulation (EU) 2016/679 in force since 2018-05-25 | "processing is necessary for performance of a contract" | binding | in force | n/a | n/a | n/a | n/a | verified |\n'
+                ]
+                logs = [
+                    f"| N1 | EU | GDPR processing legal basis | GDPR contract performance | 2016-2026 | 2026-12-17 | no contrary authority found | {base}/search | 2026-12-17 | verified |\n"
+                ]
+                sources.write_text(table(SOURCE_COLS, rows) + "\n" + table(SEARCH_COLS, logs), encoding="utf-8")
+                draft = d / "draft.md"
+                draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1].\n", encoding="utf-8")
+                res = lite.verify_artifact(draft, sources)
+                self.assertTrue(res["ok"], res)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_epoch_retrieved_and_missing_citation_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            sources = d / "sources.md"
+            sources.write_text(VALID_SOURCES, encoding="utf-8")
+            draft = d / "draft.md"
+            draft.write_text("# Memo\n\nRule [A1].\n", encoding="utf-8")
+            r_missing_epoch = lite.check_artifact(draft, sources=sources)
+            self.assertIn("EPOCH", " ".join(i["detail"] for i in r_missing_epoch["issues"]))
+
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nNo tags in this draft.\n", encoding="utf-8")
+            r_no_tags = lite.check_artifact(draft, sources=sources)
+            self.assertFalse(r_no_tags["ok"])
+            self.assertIn("cites no [A<n>]", " ".join(i["detail"] for i in r_no_tags["issues"]))
+
+            future = d / "future.md"
+            future.write_text(VALID_SOURCES.replace("2026-12-17", "2099-01-01"), encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1].\n", encoding="utf-8")
+            r_future = lite.check_artifact(draft, sources=future)
+            self.assertIn("after today", " ".join(i["detail"] for i in r_future["issues"]))
+
+            # EPOCH earlier than the in-force detail year fails consistency
+            src_epoch = d / "epoch.md"
+            src_epoch.write_text(VALID_SOURCES.replace("in force since 2018-05-25", "in force since 2024-05-25").replace("2026-12-17", "2020-01-01"), encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2020-01-01\n\n⚠ Authorities not verified: 1 of 2\n\nRule [A1] [A2] [N1].\n", encoding="utf-8")
+            r_epoch = lite.check_artifact(draft, sources=src_epoch)
+            self.assertIn("after EPOCH", " ".join(i["detail"] for i in r_epoch["issues"]))
+
+    def test_type_specific_status_warnings_and_case_law_schema(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            draft = d / "draft.md"
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1].\n", encoding="utf-8")
+            # repealed legislation triggers warning; case_law invalid status in force errors
+            src = d / "sources.md"
+            src.write_text(table(SOURCE_COLS, [
+                '| A1 | EU | Old Act | Rule | legislation | s. 1 | https://example.test/1 | 2026-12-17 | yes — Act 2001 | "text" | binding | repealed | n/a | n/a | n/a | n/a | verified |\n',
+                '| A2 | EU | Case X | Holding | case_law | para 1 | https://example.test/2 | 2026-12-17 | yes — judgment 2020 | "holding" | binding | in force | n/a | n/a | n/a | n/a | verified |\n',
+            ]) + "\n" + SEARCH_LOGS, encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1] [A2].\n", encoding="utf-8")
+            res = lite.check_artifact(draft, sources=src)
+            details = " ".join(i["detail"] for i in res["issues"])
+            self.assertFalse(res["ok"])
+            self.assertIn("WARNING:", details)
+            self.assertIn("Status 'repealed' is not current law", details)
+            self.assertIn("Status 'in force' is not valid for Type 'case_law'", details)
+            self.assertIn("Court is required for case_law", details)
+
+            # overruled case law with proper fields triggers warning; missing N ref / bad citator caught
+            over = d / "over.md"
+            over.write_text(table(SOURCE_COLS, [
+                '| A1 | UK | Case 2020 | Holding | case_law | para 5 | https://example.test/1 | 2026-12-17 | yes — judgment 2020 | "the holding" | binding | overruled | Supreme Court | ratio | Overruled by later decision — N1 | negative treatment | verified |\n',
+            ]) + "\n" + SEARCH_LOGS, encoding="utf-8")
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\nRule [A1].\n", encoding="utf-8")
+            r_over = lite.check_artifact(draft, sources=over)
+            over_details = " ".join(i["detail"] for i in r_over["issues"])
+            self.assertIn("WARNING: [A1] Status 'overruled' is not current law", over_details)
+            self.assertIn("does not match source jurisdiction", over_details)
+
+    def test_search_log_validation_and_cross_reference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            draft = d / "draft.md"
+            draft.write_text("# Memo\n\nEPOCH = 2026-12-19\n\n⚠ Authorities not verified: 1 of 2\n\nRule [A1] [A2].\n", encoding="utf-8")
+            # Missing search log table
+            src = d / "sources.md"
+            no_logs = VALID_SOURCES.split("\n| ID | Jurisdiction | Scope")[0]
+            src.write_text(no_logs, encoding="utf-8")
+            r = lite.check_artifact(draft, sources=src)
+            self.assertIn("missing search-log table", " ".join(i["detail"] for i in r["issues"]))
+            # Bad negative log fields and missing referenced ID
+            bad = VALID_SOURCES.replace("| N1 | EU | GDPR processing legal basis | GDPR contract performance | 2016-2026 | 2026-12-17 | no contrary authority found | https://eur-lex.europa.eu/search?q=GDPR | 2026-12-17 | verified |", "| N1 | EU |  | GDPR contract performance | 2016-2026 | 2099-01-01 |  | ftp://bad | 2026-12-17 | unverified |")
+            bad = bad.replace("search log N1", "search log N9")
+            src.write_text(bad, encoding="utf-8")
+            r2 = lite.check_artifact(draft, sources=src)
+            d2 = " ".join(i["detail"] for i in r2["issues"])
+            self.assertIn("missing search log N9", d2)
+            self.assertIn("Date 2099-01-01 is after today", d2)
+            self.assertIn("Source must be an http(s) URL", d2)
+            self.assertIn("Verified = verified", d2)
 
     def test_cli_exit_codes_and_json(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -284,6 +456,8 @@ class TestLiteChecks(unittest.TestCase):
             p4 = subprocess.run([sys.executable, str(SCRIPTS / "lite.py"), "scan", str(f), "--json"], capture_output=True, text=True)
             self.assertEqual(p4.returncode, 0, p4.stderr)
             self.assertTrue(json.loads(p4.stdout)["ok"])
+            p5 = subprocess.run([sys.executable, str(SCRIPTS / "lite.py"), "verify", "--help"], capture_output=True, text=True)
+            self.assertEqual(p5.returncode, 0, p5.stderr)
 
     def test_docx_comments_hidden_text_and_pdf_message(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -339,7 +513,7 @@ class TestLitePackage(unittest.TestCase):
         self.assertIn("scripts/lite.py", skill)
         for forbidden in ("WebSearch", "WebFetch", "<pkg-root>", "tools/lite.py"):
             self.assertNotIn(forbidden, skill)
-        for required in ("Chat-only", "Standard", "Legal reasoning contract", "Deterministic lite.py check: not run", "⚠ Authorities not verified: <n of m>", "closest local equivalent"):
+        for required in ("Chat-only", "Standard", "Legal reasoning contract", "Deterministic lite.py check: not run", "⚠ Authorities not verified: <n of m>", "closest local equivalent", "Using your search tool and URL fetch tool", "verify <draft.md>", "Ratio / Obiter", "Subsequent Treatment", "Citator Status", "search-log"):
             self.assertIn(required, skill)
         manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "legalskills-lite")

@@ -1,8 +1,8 @@
 {
   "name": "legalskills-lite",
   "displayName": "LegalSkills Lite — Everyday Legal Workflow",
-  "version": "1.1.0",
-  "description": "Lightweight single-skill legal workflow: frame, ground facts and law in primary sources, reason issue-by-issue, draft, and verify a clean outbound deliverable with a compact deterministic checker. Works in chat-only mode without scripts or with optional stdlib Python tools. Full document-engineering, custom packs/playbooks/workflows, connectors, dockets, and styled Word export are reserved for the full legalskills suite.",
+  "version": "1.2.0",
+  "description": "Lightweight single-skill legal workflow: frame, ground facts and law in primary sources using search/fetch connectors, reason issue-by-issue, draft, and verify a clean outbound deliverable with a compact deterministic checker that fetches and verifies source existence, relevance, quotations, EPOCH consistency, case-law treatment, and search logs. Works in chat-only mode without scripts or with optional stdlib Python tools. Full document-engineering, custom packs/playbooks/workflows, connectors, dockets, and styled Word export are reserved for the full legalskills suite.",
   "author": {
     "name": "legalskills.cz (Metropolitan advisory s.r.o.)",
     "url": "https://legalskills.cz"
