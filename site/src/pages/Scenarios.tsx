@@ -1,6 +1,6 @@
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Typography } from 'merci-ui';
 import { content, type Lang } from '../content';
-import { CopyBlock, PageHero, Section } from '../components/ui';
+import { BrandText, CopyBlock, PageHero, Section } from '../components/ui';
 
 export function ScenariosPage({ lang }: { lang: Lang }) {
   const t = content[lang];
@@ -8,7 +8,7 @@ export function ScenariosPage({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <PageHero kicker={d.kicker} title={d.title} lead={d.lead} />
+      <PageHero kicker={d.kicker} title={<BrandText text={d.title} />} lead={d.lead} />
       <Section>
         <div className="scenario-list">
           {d.items.map((item) => (
@@ -24,7 +24,7 @@ export function ScenariosPage({ lang }: { lang: Lang }) {
                 <CopyBlock label={lang === 'cs' ? 'Zadání' : 'Prompt'} text={item.prompt} />
                 <div className="outcome">
                   <Typography variant="caption" className="kicker">
-                    {lang === 'cs' ? 'Co máš čekat' : 'What to expect'}
+                    {lang === 'cs' ? 'Jaký výstup můžete očekávat' : 'What output you can expect'}
                   </Typography>
                   <Typography variant="body" tone="secondary">
                     {item.outcome}

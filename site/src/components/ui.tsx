@@ -1,6 +1,23 @@
 import { useState, type ReactNode } from 'react';
 import { Button, Icon, Panel, Typography, type IconName } from 'merci-ui';
 
+export function BrandText({ text }: { text: string }) {
+  const parts = text.split(/(legalskills-lite)/g);
+  return (
+    <span>
+      {parts.map((part, index) =>
+        part === 'legalskills-lite' ? (
+          <span key={index} className="brand-inline">
+            {part}
+          </span>
+        ) : (
+          part
+        )
+      )}
+    </span>
+  );
+}
+
 export function Section({
   id,
   children,
@@ -26,8 +43,8 @@ export function SectionHead({
   center = false
 }: {
   kicker?: string;
-  title: string;
-  lead?: string;
+  title: ReactNode;
+  lead?: ReactNode;
   center?: boolean;
 }) {
   return (
@@ -54,8 +71,8 @@ export function PageHero({
   children
 }: {
   kicker?: string;
-  title: string;
-  lead?: string;
+  title: ReactNode;
+  lead?: ReactNode;
   badge?: string;
   actions?: ReactNode;
   children?: ReactNode;
@@ -186,7 +203,7 @@ export function CtaBand({
             {title}
           </Typography>
           <Typography variant="lead" tone="secondary">
-            {body}
+            <BrandText text={body} />
           </Typography>
           {primary || secondary ? (
             <div className="hero-cta">

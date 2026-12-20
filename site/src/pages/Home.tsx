@@ -1,7 +1,7 @@
 import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Typography } from 'merci-ui';
 import { content, type Lang } from '../content';
 import { href } from '../lib/router';
-import { CtaBand, CopyBlock, FeatureCard, Section, SectionHead } from '../components/ui';
+import { BrandText, CtaBand, CopyBlock, FeatureCard, Section, SectionHead } from '../components/ui';
 
 const VERDICT_TONE = ['success', 'warning', 'danger'];
 
@@ -21,7 +21,7 @@ export function HomePage({ lang }: { lang: Lang }) {
             {h.titleLead} <span className="grad-text">{h.titleAccent}</span>
           </Typography>
           <Typography variant="lead" tone="secondary" className="hero-sub">
-            {h.lead}
+            <BrandText text={h.lead} />
           </Typography>
           <div className="hero-cta is-center">
             <Button asChild size="lg" className="btn-glow">

@@ -164,8 +164,23 @@
   flex-shrink: 0;
 }
 
-.brand-mark b {
+.nav-brand b,
+.footer-brand .brand b {
+  background: var(--site-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-inline {
+  font-weight: 700;
   color: var(--merci-primary-text);
+  background: color-mix(in srgb, var(--merci-primary) 12%, transparent);
+  border-radius: 0.35em;
+  padding: 0 0.22em;
+  white-space: nowrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .site-nav-menu {

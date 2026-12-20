@@ -1,6 +1,6 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Typography } from 'merci-ui';
 import { content, type Lang } from '../content';
-import { PageHero, Section } from '../components/ui';
+import { BrandText, PageHero, Section } from '../components/ui';
 
 export function FaqPage({ lang }: { lang: Lang }) {
   const t = content[lang];
@@ -13,10 +13,10 @@ export function FaqPage({ lang }: { lang: Lang }) {
         <Accordion type="single" collapsible defaultValue="faq-0">
           {d.items.map((item, index) => (
             <AccordionItem key={item.q} value={`faq-${index}`}>
-              <AccordionTrigger>{item.q}</AccordionTrigger>
+              <AccordionTrigger><BrandText text={item.q} /></AccordionTrigger>
               <AccordionContent>
                 <Typography variant="body" tone="secondary">
-                  {item.a}
+                  <BrandText text={item.a} />
                 </Typography>
               </AccordionContent>
             </AccordionItem>

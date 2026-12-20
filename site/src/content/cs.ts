@@ -22,10 +22,10 @@ export const cs = {
   },
   hero: {
     badge: 'Zdarma · Apache-2.0 · v1.1.0',
-    titleLead: 'Právní výstupy AI, kterým můžete věřit.',
+    titleLead: 'Právní výstupy z AI, kterým můžete věřit.',
     titleAccent: 'Ověřené zdroje, minimální zásahy a kontrola před odevzdáním.',
     lead:
-      'legalskills-lite dává vašemu AI agentovi pevný právní řád. Každé tvrzení opírá o zdroje, nic si nevymýšlí a na konci zkontroluje čistotu výstupu.',
+      'legalskills-lite dává vašemu AI agentovi pevný řád. Každé tvrzení opírá o zdroje, nic si nevymýšlí a na konci zkontroluje čistotu výstupu.',
     note: 'Funguje v Claude, ChatGPT, Gemini, Antigravity i OpenCode.',
     primary: 'Nainstalovat zdarma',
     secondary: 'Jak to funguje',
@@ -33,9 +33,9 @@ export const cs = {
   },
   home: {
     whatKicker: 'Co to je',
-    whatTitle: 'Jádro kvalitní právní práce v jediné dovednosti.',
+    whatTitle: 'Soubor instrukcí pro kvalitní právní práci na jednom místě.',
     whatLead:
-      'Standardní Agent Skill pro každodenní právní agendu. Funguje napříč běžnými AI nástroji bez složitého nastavování.',
+      'Funguje napříč běžnými AI nástroji bez složitého nastavování.',
     features: [
       {
         icon: 'shield',
@@ -55,7 +55,7 @@ export const cs = {
       {
         icon: 'users',
         title: 'Rozhodujete vy',
-        body: 'Nástroj analyzuje, navrhuje a kontroluje, ale nic neodesílá. Konečné schválení je vždy na vás.'
+        body: 'Nástroj analyzuje, navrhuje a kontroluje, vždy ale čeká na vaše schválení. Konečné rozhodnutí je vždy na vás.'
       }
     ],
     flowTitle: 'Pět kroků k čistému výstupu',
@@ -189,28 +189,28 @@ export const cs = {
         tag: 'Obchodní právo',
         title: 'Rychlá revize NDA',
         story: 'Odhalte hlavní rizika ve smlouvě o mlčenlivosti ještě před vyjednáváním.',
-        prompt: 'Zreviduj tuto NDA z pohledu zákazníka a vypiš hlavní rizika s návrhem úprav.',
+        prompt: 'Pomocí legalskills-lite zreviduj tuto NDA z pohledu zákazníka a vypiš hlavní rizika s návrhem úprav.',
         outcome: 'Přehled rizik podle závažnosti, konkrétní návrhy změn a záložní varianty.'
       },
       {
         tag: 'Pracovní právo',
         title: 'Výpověď a výpočet lhůt',
         story: 'Ověřte podmínky doručení a přesnou lhůtu podle aktuálního znění zákona.',
-        prompt: 'Umožňuje tato doložka výpověď e-mailem a jaká platí lhůta? Ověř v aktuálních zdrojích.',
+        prompt: 'Pomocí legalskills-lite ověř podmínky doručení a přesnou lhůtu podle aktuálního znění zákona.',
         outcome: 'Jasná odpověď hned na začátku, přesná citace paragrafu a výpočet lhůty.'
       },
       {
         tag: 'Ochrana údajů',
         title: 'Kontrola GDPR doložky',
         story: 'Porovnejte zpracovatelskou smlouvu s požadavky GDPR bez zdlouhavého dohledávání.',
-        prompt: 'Zkontroluj tuto zpracovatelskou doložku vůči GDPR a vypiš chybějící náležitosti.',
+        prompt: 'Pomocí legalskills-lite zkontroluj tuto zpracovatelskou doložku vůči GDPR a vypiš chybějící náležitosti.',
         outcome: 'Seznam chybějících bodů s odkazy na články nařízení.'
       },
       {
         tag: 'Tvorba smluv',
         title: 'Bezpečný redline',
         story: 'Upravte konkrétní ustanovení bez rizika nechtěných změn v číslech či termínech.',
-        prompt: 'Uprav tuto doložku podle mých poznámek, zachovej všechna čísla a data.',
+        prompt: 'Pomocí legalskills-lite uprav tuto doložku podle mých poznámek, zachovej všechna čísla a data.',
         outcome: 'Přesně vyznačené změny a beze změny ponechaný zbytek textu.'
       }
     ]
@@ -252,8 +252,8 @@ export const cs = {
     fullSite: 'legalskills.cz',
     licenseLabel: 'Licence',
     license: 'Apache-2.0',
-    operator: 'Metropolitan advisory s.r.o. · legalskills.cz',
-    disclaimer: 'Nejedná se o právní poradenství. Odpovědnost nese kvalifikovaný právník.',
+    operator: 'Metropolitan advisory s.r.o.',
+    disclaimer: 'Nejedná se o právní poradenství.',
     builtWith: 'Postaveno na Merci UI.'
   }
 };

@@ -33,9 +33,9 @@ export const en = {
   },
   home: {
     whatKicker: 'What it is',
-    whatTitle: 'The core of disciplined legal work, in one skill.',
+    whatTitle: 'A set of instructions for quality legal work in one place.',
     whatLead:
-      'A standard Agent Skill for everyday legal tasks. Works across major AI tools with zero complicated setup.',
+      'Works across major AI tools with zero complicated setup.',
     features: [
       {
         icon: 'shield',
@@ -55,7 +55,7 @@ export const en = {
       {
         icon: 'users',
         title: 'You decide',
-        body: 'It analyzes, drafts, and checks—never sends or files. Final approval is always yours.'
+        body: 'It analyzes, drafts, and checks, but always waits for your approval. The final decision is always yours.'
       }
     ],
     flowTitle: 'Five steps to a clean deliverable',
@@ -189,28 +189,28 @@ export const en = {
         tag: 'Commercial',
         title: 'Fast NDA review',
         story: 'Spot the biggest risks in an NDA before you start negotiating.',
-        prompt: 'Review this NDA from the customer’s side and list the top risks with proposed fixes.',
+        prompt: 'Using legalskills-lite, review this NDA from the customer’s side and list the top risks with proposed fixes.',
         outcome: 'Severity-ranked risks, concrete edits, and fallback options.'
       },
       {
         tag: 'Employment',
         title: 'Notice & deadlines',
         story: 'Check delivery rules and exact notice deadlines under current law.',
-        prompt: 'Does this clause allow email notice and what deadline applies? Verify current sources.',
+        prompt: 'Using legalskills-lite, check the delivery rules and exact notice deadline under current law.',
         outcome: 'Answer-first memo, exact statutory citation, and calculated deadline.'
       },
       {
         tag: 'Privacy',
         title: 'GDPR clause check',
         story: 'Compare a data-processing clause against GDPR requirements in minutes.',
-        prompt: 'Check this processing clause against GDPR and list any missing mandatory terms.',
+        prompt: 'Using legalskills-lite, check this processing clause against GDPR and list any missing mandatory terms.',
         outcome: 'Clear gap list mapped to specific articles.'
       },
       {
         tag: 'Drafting',
         title: 'Safe redlining',
         story: 'Edit specific clauses without introducing silent changes to numbers or dates.',
-        prompt: 'Redline this clause per my notes while keeping all figures and dates intact.',
+        prompt: 'Using legalskills-lite, redline this clause per my notes while keeping all figures and dates intact.',
         outcome: 'Precise markup with all unaffected text untouched.'
       }
     ]
@@ -252,8 +252,8 @@ export const en = {
     fullSite: 'legalskills.cz',
     licenseLabel: 'License',
     license: 'Apache-2.0',
-    operator: 'Metropolitan advisory s.r.o. · legalskills.cz',
-    disclaimer: 'Not legal advice. A qualified lawyer remains responsible.',
+    operator: 'Metropolitan advisory s.r.o.',
+    disclaimer: 'Not legal advice.',
     builtWith: 'Built with Merci UI.'
   }
 };
