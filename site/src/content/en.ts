@@ -21,7 +21,7 @@ export const en = {
     fullSuite: 'Full suite'
   },
   hero: {
-    badge: 'Free · Apache-2.0 · v1.1.0',
+    badge: 'Free · Apache-2.0 · v1.2.0',
     titleLead: 'AI legal work you can actually trust.',
     titleAccent: 'Verified sources, minimal edits, and a final quality check.',
     lead:
@@ -150,14 +150,14 @@ export const en = {
     ],
     ledgerTitle: 'Clear source tracking',
     ledgerLead: 'Every legal conclusion comes with a clean overview of authorities and their verification status.',
-    ledgerCode: 'Authority | Citation | Status | Verification',
+    ledgerCode: 'ID | Jurisdiction | Citation | Pinpoint | Type | Status | Verification',
     ledgerRules: [
       'Every source is clearly marked as verified or unverified.',
       'Anything unverified is prominently flagged.'
     ],
     toolsTitle: 'Built-in safeguards',
     toolsLead: 'Automatic document safety and quality checks.',
-    toolsCode: 'Document check → Source audit → Clean deliverable',
+    toolsCode: 'Inbound scan → Source fetch/verify → Outbound check',
     tools: [
       { cmd: 'Safety', body: 'Surfaces hidden text, comments, tracked changes, and embedded instructions.' },
       { cmd: 'Quality', body: 'Audits sources and catches unresolved blanks before anything is sent.' }
@@ -252,7 +252,7 @@ export const en = {
     fullSite: 'legalskills.cz',
     licenseLabel: 'License',
     license: 'Apache-2.0',
-    operator: 'Metropolitan advisory s.r.o.',
+    operator: 'Lukáš Michna',
     disclaimer: 'Not legal advice.',
     builtWith: 'Built with Merci UI.'
   }

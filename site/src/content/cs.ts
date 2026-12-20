@@ -21,7 +21,7 @@ export const cs = {
     fullSuite: 'Plná verze'
   },
   hero: {
-    badge: 'Zdarma · Apache-2.0 · v1.1.0',
+    badge: 'Zdarma · Apache-2.0 · v1.2.0',
     titleLead: 'Právní výstupy z AI, kterým můžete věřit.',
     titleAccent: 'Ověřené zdroje, minimální zásahy a kontrola před odevzdáním.',
     lead:
@@ -150,14 +150,14 @@ export const cs = {
     ],
     ledgerTitle: 'Přehledná evidence zdrojů',
     ledgerLead: 'Ke každému právnímu závěru dostanete přehled použitých pramenů a stav jejich ověření.',
-    ledgerCode: 'Pramen | Citace | Platnost | Stav ověření',
+    ledgerCode: 'ID | Jurisdikce | Citace | Pinpoint | Typ | Stav | Ověření',
     ledgerRules: [
       'Každý zdroj je jasně označen jako ověřený nebo neověřený.',
       'Pokud něco nelze ověřit, výstup na to výrazně upozorní.'
     ],
     toolsTitle: 'Vestavěné kontroly',
     toolsLead: 'Automatická ochrana kvality a bezpečnosti dokumentů.',
-    toolsCode: 'Kontrola dokumentu → Ověření zdrojů → Čistý výstup',
+    toolsCode: 'Kontrola vstupu → Stažení a ověření zdrojů → Kontrola výstupu',
     tools: [
       { cmd: 'Bezpečnost', body: 'Odhalí skrytý text, komentáře, sledované změny a podvržené pokyny.' },
       { cmd: 'Kvalita', body: 'Zkontroluje kompletnost zdrojů a odstraní nedokončená místa před odesláním.' }
@@ -252,7 +252,7 @@ export const cs = {
     fullSite: 'legalskills.cz',
     licenseLabel: 'Licence',
     license: 'Apache-2.0',
-    operator: 'Metropolitan advisory s.r.o.',
+    operator: 'Lukáš Michna',
     disclaimer: 'Nejedná se o právní poradenství.',
     builtWith: 'Postaveno na Merci UI.'
   }
