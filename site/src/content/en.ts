@@ -109,7 +109,8 @@ export const en = {
       { id: 'claude-code', name: 'Claude Desktop & Code', directory: 'Full support' },
       { id: 'chatgpt', name: 'ChatGPT Work / Chat', directory: 'Full support' },
       { id: 'gemini', name: 'Gemini', directory: 'Full support' },
-      { id: 'opencode', name: 'OpenCode & Antigravity', directory: 'Full support' }
+      { id: 'opencode', name: 'OpenCode & Antigravity', directory: 'Full support' },
+      { id: 'codexis', name: 'CODEXIS AI', directory: 'Full support' }
     ],
     uiTitle: 'Apps with settings-based skills',
     uiBody: 'If your app manages skills through settings, your agent will let you know or apply the workflow directly in chat.',
@@ -226,7 +227,7 @@ export const en = {
       },
       {
         q: 'Does it send my documents to third parties?',
-        a: 'No. The skill itself sends nothing out, and requires anonymizing sensitive data in any web searches.'
+        a: 'No. The skill itself sends nothing out, but the agent you use may send data according to its privacy notice.'
       },
       {
         q: 'Which languages and jurisdictions are supported?',

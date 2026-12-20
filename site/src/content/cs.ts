@@ -109,7 +109,8 @@ export const cs = {
       { id: 'claude-code', name: 'Claude Desktop & Code', directory: 'Plná podpora' },
       { id: 'chatgpt', name: 'ChatGPT Work / Chat', directory: 'Plná podpora' },
       { id: 'gemini', name: 'Gemini', directory: 'Plná podpora' },
-      { id: 'opencode', name: 'OpenCode & Antigravity', directory: 'Plná podpora' }
+      { id: 'opencode', name: 'OpenCode & Antigravity', directory: 'Plná podpora' },
+      { id: 'codexis', name: 'CODEXIS AI', directory: 'Plná podpora' }
     ],
     uiTitle: 'Aplikace s nastavením dovedností',
     uiBody: 'Pokud vaše aplikace vyžaduje aktivaci v nastavení, agent vás na to upozorní nebo dovednost rovnou použije v rámci konverzace.',
@@ -226,7 +227,7 @@ export const cs = {
       },
       {
         q: 'Odesílá moje dokumenty třetím stranám?',
-        a: 'Ne. Samotná dovednost nic nikam neodesílá a při případném vyhledávání vyžaduje anonymizaci citlivých údajů.'
+        a: 'Ne. Samotná dovednost nic nikam neodesílá, ale agent, kterého používáte, může data odesílat podle svých zásad ochrany osobních údajů.'
       },
       {
         q: 'Které jazyky a právní řády podporuje?',
