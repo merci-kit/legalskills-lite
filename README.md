@@ -2,12 +2,16 @@
 
 A single-skill, compact legal workflow for everyday matters. It keeps the core that makes legal output trustworthy — **primary-source grounding, explicit unknowns, minimum-intervention drafting, and a deterministic outbound check** — and leaves specialised machinery to the full `legalskills` suite.
 
+> **Notice:** You are using `legalskills-lite` by **Lukáš Michna** — https://github.com/merci-kit/legalskills-lite — licensed under **Apache 2.0**, provided **"as-is"** with **no guarantee**. For the **full** version, contact the author via https://legalskills.cz.
+
 It is an ordinary Agent Skills folder and works across:
 - **Claude Desktop / Claude Code**
 - **ChatGPT Work/Chat** (where workspace skills are enabled)
-- **Gemini app** (web/Mac upload; chat-only mode when scripts are restricted)
+- **Gemini app / Gemini CLI** (Python-backed mode when available, chat-only fallback only when scripts are restricted)
 - **Antigravity** (App/CLI/IDE)
-- **OpenCode** (and other Agent Skills-compatible hosts)
+- **OpenCode**
+- **CODEXIS AI** (skills via Tools → Skills or plugin; CODEXIS AI does not support slash commands)
+- and other Agent Skills-compatible hosts
 
 ## Lite vs Full
 
@@ -43,12 +47,15 @@ skills/legalskills-lite/
   references/example-memo.md   short worked advice-memo example
   assets/sources-table.md      copy-ready source-ledger skeleton
 tools/build_skill_zip.py       maintainer release archive builder (stdlib only)
+tools/install.py               automatic skill + slash command installer for supported agents
+commands/legalskills-lite.md   slash command template (Claude Code, OpenCode)
+commands/legalskills-lite.toml Gemini CLI slash command template
 dist/legalskills-lite.zip      release archive (not needed for installation)
 dist/legalskills-lite-plugin.zip  optional Claude plugin archive
 .claude-plugin/plugin.json     optional Claude plugin manifest
-opencode/commands/legalskills-lite.md  optional OpenCode slash command
+opencode/commands/legalskills-lite.md  OpenCode slash command (same template as commands/)
 evals/test_lite.py             stdlib unittest suite (mechanics, safety, packaging)
-evals/evals.json               model/routing eval cases (14 realistic prompts)
+evals/evals.json               model/routing eval cases (15 realistic prompts)
 evals/README.md                eval protocol and pass bar
 evals/manual-smoke.md          manual cross-harness smoke-test checklist
 README.md, INSTALL.md, QUICKSTART.md  usage and installation
@@ -58,7 +65,16 @@ README.md, INSTALL.md, QUICKSTART.md  usage and installation
 
 Give your agent one instruction:
 
-> Install the `legalskills-lite` skill for me from https://github.com/merci-kit/legalskills-lite. Fetch the repo, copy `skills/legalskills-lite/` into the skills directory you read, and confirm the path.
+> Install the `legalskills-lite` skill for me from https://github.com/merci-kit/legalskills-lite. Fetch the repo, run `python3 tools/install.py --host <your-host> --scope project` (it installs the skill and the `/legalskills-lite` slash command for this agent where supported), and confirm the installed paths.
+
+Hosts and slash commands:
+- **Claude Code:** `.claude/skills/legalskills-lite/` + `.claude/commands/legalskills-lite.md` → `/legalskills-lite`
+- **OpenCode:** `.opencode/skills/legalskills-lite/` + `.opencode/commands/legalskills-lite.md` → `/legalskills-lite`
+- **Gemini CLI:** `.gemini/skills/legalskills-lite/` + `.gemini/commands/legalskills-lite.toml` → `/legalskills-lite` (then `/commands reload`)
+- **Antigravity:** `.agents/skills/legalskills-lite/` → slash command generated automatically
+- **Claude Desktop / ChatGPT Work/Chat / Gemini app:** upload `dist/legalskills-lite.zip` or the skill folder in the Skills UI; the skill appears in the host's slash/mention menu automatically
+- **CODEXIS AI:** skills via Tools → Skills or plugin; no slash commands (unsupported by CODEXIS AI)
+- `--host all` installs all local file-based hosts; `--scope global` uses user-level directories.
 
 Then use it on a matter. Optional local checks:
 
@@ -72,8 +88,8 @@ Full install notes are in `INSTALL.md`.
 
 ## Operating modes
 
-- **Chat-only (no files or no code runtime):** the model runs the full workflow from `SKILL.md`, keeps citations/banner inline, fetches/reads primary sources with the host's browse tool when available, completes the manual checklist, and states `Deterministic lite.py check: not run (reason)`; never claims fetch verification without fetching. This is the safe path for Gemini app or chat surfaces where scripts are restricted.
-- **Standard (files + optional Python 3):** keep `draft.md` and `sources.md` in a user-confirmed working location, make a separate clean outbound copy, and run `scripts/lite.py verify` (sources fetch/quote/current-law audit) and `check --outbound`.
+- **Python-backed `.py` mode (default):** whenever Python 3 and file/tool access are available, run the workflow through `scripts/lite.py`, even when the final answer is delivered in chat. Save `draft.md`, `sources.md`, and a clean outbound copy to a temporary or user-confirmed working location, run `scan`/`read`/`verify`/`check --outbound`, and start the answer with `Mode: Python-backed (.py mode)`. The CLI also prints the author/license notice to stderr on every run.
+- **Chat-only fallback (exception only):** use only when Python 3/code execution or file access is genuinely unavailable, or the user explicitly asks for chat-only/no files. State the reason, fetch/read sources with the host's browse tool when available, complete the manual checklist, and state `Deterministic lite.py check: not run (chat-only fallback: <reason>)`; never claim fetch verification without fetching. Never choose chat-only merely because the final answer is a chat message.
 
 ## Core workflow
 
@@ -115,4 +131,4 @@ The ledger has two tables: authorities and search logs. Every source row require
 
 ## Evals
 
-`evals/test_lite.py` covers mechanics, source-fetch/quote verification, EPOCH/retrieval consistency, current-law warnings, search logs, safety, and packaging. `evals/evals.json` defines 14 model/routing eval cases for with/without-skill or old/new comparison; see `evals/manual-smoke.md` for the manual harness checklist and how to grade. Live model runs and host uploads are not automated here.
+`evals/test_lite.py` covers mechanics, source-fetch/quote verification, EPOCH/retrieval consistency, current-law warnings, search logs, default Python-mode behavior, startup notice, safety, and packaging. `evals/evals.json` defines 15 model/routing eval cases for with/without-skill or old/new comparison; see `evals/manual-smoke.md` for the manual harness checklist and how to grade. Live model runs and host uploads are not automated here.

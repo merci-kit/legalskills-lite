@@ -26,7 +26,7 @@ export const en = {
     titleAccent: 'Verified sources, minimal edits, and a final quality check.',
     lead:
       'legalskills-lite gives your AI agent a disciplined legal workflow. Every claim is backed by sources, gaps are never invented, and every deliverable is checked before you see it.',
-    note: 'Works in Claude, ChatGPT, Gemini, Antigravity, and OpenCode.',
+    note: 'Works in Claude, ChatGPT, Gemini, Antigravity, OpenCode, and CODEXIS AI.',
     primary: 'Install for free',
     secondary: 'How it works',
     chips: ['Quick setup', 'Jurisdiction-neutral', 'Verified sources', 'You stay in control']
@@ -71,14 +71,14 @@ export const en = {
     modesLead: 'You always know how your output was verified.',
     modes: [
       {
-        tag: 'Chat',
-        title: 'Instant chat use',
-        body: 'Works right inside standard chat apps with no extra setup.'
+        tag: 'Python (.py) — default',
+        title: 'Python-backed mode by default',
+        body: 'Runs scripts/lite.py for scan/read/verify/check whenever Python 3 and file access are available—even for chat replies.'
       },
       {
-        tag: 'Standard',
-        title: 'Automated verification',
-        body: 'In tool-enabled environments, adds automated source and output checks.'
+        tag: 'Chat — fallback',
+        title: 'Chat-only fallback',
+        body: 'Used only when the code runtime is genuinely restricted, with the reason stated visibly.'
       }
     ],
     quickTitle: 'Quick start',
@@ -94,13 +94,14 @@ export const en = {
     title: 'Install with one instruction',
     lead: 'Nothing to build or configure. Paste one prompt into your AI agent and it handles the rest.',
     promptTitle: 'Prompt for your agent',
-    promptLead: 'Works in Claude, ChatGPT, Gemini, Antigravity, and OpenCode.',
-    prompt: `Install the legalskills-lite skill from ${REPO_URL} into your skills environment, leave it unmodified, and confirm once ready.`,
-    promptNote: 'Your agent automatically detects the right setup for its environment.',
+    promptLead: 'Works in Claude, ChatGPT, Gemini, Antigravity, OpenCode, and CODEXIS AI.',
+    prompt: `Install the legalskills-lite skill from ${REPO_URL} into your skills environment, run tools/install.py for your host to install the /legalskills-lite slash command automatically where supported, leave it unmodified, and confirm once ready.`,
+    promptNote: 'Your agent automatically detects the right setup for its environment and installs the slash command where the host supports it.',
     whatTitle: 'What happens',
     what: [
       'The agent fetches the skill from the repository.',
-      'Adds it to your skills environment.',
+      'Adds the skill and the /legalskills-lite slash command where supported.',
+      'For Claude Desktop, ChatGPT, Gemini app, or CODEXIS AI, uses the host Skills UI.',
       'Confirms you are ready to go.'
     ],
     hostsTitle: 'Supported platforms',
@@ -110,7 +111,7 @@ export const en = {
       { id: 'chatgpt', name: 'ChatGPT Work / Chat', directory: 'Full support' },
       { id: 'gemini', name: 'Gemini', directory: 'Full support' },
       { id: 'opencode', name: 'OpenCode & Antigravity', directory: 'Full support' },
-      { id: 'codexis', name: 'CODEXIS AI', directory: 'Full support' }
+      { id: 'codexis', name: 'CODEXIS AI', directory: 'Skills only (no slash commands)' }
     ],
     uiTitle: 'Apps with settings-based skills',
     uiBody: 'If your app manages skills through settings, your agent will let you know or apply the workflow directly in chat.',
@@ -146,8 +147,8 @@ export const en = {
     modesTitle: 'Operating modes',
     modesLead: 'The output always states how it was checked.',
     modes: [
-      { tag: 'Chat', title: 'Chat-only mode', body: 'Instant use with manual verification.' },
-      { tag: 'Standard', title: 'Standard mode', body: 'Full automated source and quality checks.' }
+      { tag: 'Python (.py) — default', title: 'Python-backed mode (default)', body: 'Runs scripts/lite.py automatically whenever Python 3 and file access are available, including chat replies.' },
+      { tag: 'Chat — fallback', title: 'Chat-only fallback', body: 'Exception only when the runtime is genuinely unavailable; the reason is stated visibly.' }
     ],
     ledgerTitle: 'Clear source tracking',
     ledgerLead: 'Every legal conclusion comes with a clean overview of authorities and their verification status.',

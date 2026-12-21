@@ -26,7 +26,7 @@ export const cs = {
     titleAccent: 'Ověřené zdroje, minimální zásahy a kontrola před odevzdáním.',
     lead:
       'legalskills-lite dává vašemu AI agentovi pevný řád. Každé tvrzení opírá o zdroje, nic si nevymýšlí a na konci zkontroluje čistotu výstupu.',
-    note: 'Funguje v Claude, ChatGPT, Gemini, Antigravity i OpenCode.',
+    note: 'Funguje v Claude, ChatGPT, Gemini, Antigravity, OpenCode i CODEXIS AI.',
     primary: 'Nainstalovat zdarma',
     secondary: 'Jak to funguje',
     chips: ['Rychlá instalace', 'Nezávislé na jurisdikci', 'Ověřené zdroje', 'Plná kontrola uživatele']
@@ -71,14 +71,14 @@ export const cs = {
     modesLead: 'Vždy víte, v jakém režimu agent pracuje.',
     modes: [
       {
-        tag: 'Chat',
-        title: 'Okamžité použití v chatu',
-        body: 'Funguje v běžném chatu bez nutnosti jakéhokoli dalšího prostředí.'
+        tag: 'Python (.py) — výchozí',
+        title: 'Výchozí režim přes Python',
+        body: 'Spustí scripts/lite.py pro scan/read/verify/check vždy, když je dostupný Python 3 a přístup k souborům — i pro odpověď v chatu.'
       },
       {
-        tag: 'Standard',
-        title: 'Rozšířená automatická kontrola',
-        body: 'V prostředích s podporou nástrojů přidává automatickou kontrolu zdrojů a výstupu.'
+        tag: 'Chat — záložní',
+        title: 'Záložní režim pouze v chatu',
+        body: 'Použije se jen tehdy, když je runtime skutečně omezený, a důvod viditelně uvede.'
       }
     ],
     quickTitle: 'Rychlý start',
@@ -94,13 +94,14 @@ export const cs = {
     title: 'Instalace jediným pokynem',
     lead: 'Nic nesestavujete ani nenastavujete. Zkopírujte pokyn do svého AI agenta a on vše vyřídí za vás.',
     promptTitle: 'Pokyn pro vašeho agenta',
-    promptLead: 'Funguje v Claude, ChatGPT, Gemini, Antigravity i OpenCode.',
-    prompt: `Nainstaluj mi dovednost legalskills-lite z ${REPO_URL} do tvého prostředí pro dovednosti, nic v ní neupravuj a potvrď mi dokončení.`,
-    promptNote: 'Agent si sám rozpozná správné umístění podle prostředí, ve kterém běží.',
+    promptLead: 'Funguje v Claude, ChatGPT, Gemini, Antigravity, OpenCode i CODEXIS AI.',
+    prompt: `Nainstaluj mi dovednost legalskills-lite z ${REPO_URL} do tvého prostředí pro dovednosti, spusť tools/install.py pro svůj host, aby se automaticky nainstaloval slash příkaz /legalskills-lite tam, kde to host podporuje, nic v ní neupravuj a potvrď mi dokončení.`,
+    promptNote: 'Agent si sám rozpozná správné umístění podle prostředí a nainstaluje slash příkaz tam, kde to host podporuje.',
     whatTitle: 'Co se stane',
     what: [
       'Agent stáhne dovednost z repozitáře.',
-      'Uloží ji do svého prostředí pro dovednosti.',
+      'Nainstaluje dovednost a slash příkaz /legalskills-lite tam, kde je podporován.',
+      'Pro Claude Desktop, ChatGPT, Gemini app nebo CODEXIS AI použije Skills UI daného hosta.',
       'Potvrdí, že můžete začít.'
     ],
     hostsTitle: 'Podporované platformy',
@@ -110,7 +111,7 @@ export const cs = {
       { id: 'chatgpt', name: 'ChatGPT Work / Chat', directory: 'Plná podpora' },
       { id: 'gemini', name: 'Gemini', directory: 'Plná podpora' },
       { id: 'opencode', name: 'OpenCode & Antigravity', directory: 'Plná podpora' },
-      { id: 'codexis', name: 'CODEXIS AI', directory: 'Plná podpora' }
+      { id: 'codexis', name: 'CODEXIS AI', directory: 'Pouze dovednosti (bez slash příkazů)' }
     ],
     uiTitle: 'Aplikace s nastavením dovedností',
     uiBody: 'Pokud vaše aplikace vyžaduje aktivaci v nastavení, agent vás na to upozorní nebo dovednost rovnou použije v rámci konverzace.',
@@ -146,8 +147,8 @@ export const cs = {
     modesTitle: 'Režimy provozu',
     modesLead: 'Výstup vždy jasně uvádí, jakým způsobem byl zkontrolován.',
     modes: [
-      { tag: 'Chat', title: 'Režim pouze v chatu', body: 'Rychlé použití bez dodatečných nástrojů s ruční kontrolou.' },
-      { tag: 'Standard', title: 'Standardní režim', body: 'Plná automatická kontrola zdrojů a čistoty výstupu.' }
+      { tag: 'Python (.py) — výchozí', title: 'Výchozí režim přes Python', body: 'Automaticky spustí scripts/lite.py, kdykoli je dostupný Python 3 a přístup k souborům, i pro odpověď v chatu.' },
+      { tag: 'Chat — záložní', title: 'Záložní režim pouze v chatu', body: 'Výjimka jen při skutečně nedostupném runtime; důvod vždy viditelně uvede.' }
     ],
     ledgerTitle: 'Přehledná evidence zdrojů',
     ledgerLead: 'Ke každému právnímu závěru dostanete přehled použitých pramenů a stav jejich ověření.',

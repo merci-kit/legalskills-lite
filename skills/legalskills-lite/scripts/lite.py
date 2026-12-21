@@ -107,6 +107,12 @@ PATH_RE = re.compile(
     r"|(?<![A-Za-z0-9_])[A-Za-z]:\\[^\s`'\")]+)"
 )
 CODE_SPAN_RE = re.compile(r"`[^`]*`")
+NOTICE = (
+    "legalskills-lite — a skill by Lukáš Michna\n"
+    "GitHub: https://github.com/merci-kit/legalskills-lite\n"
+    "License: Apache 2.0 — provided \"as-is\", with no guarantee or warranty of any kind.\n"
+    "Interested in the full version? Contact the author: https://legalskills.cz\n"
+)
 STOPWORDS = {
     "the", "and", "for", "with", "that", "this", "from", "under", "into", "shall", "will", "must",
     "may", "not", "are", "was", "were", "has", "have", "its", "their", "any", "all", "such",
@@ -863,7 +869,12 @@ def check_artifact(artifact: str | Path, sources: str | Path | None = None, outb
     }
 
 
+def print_notice(stream=sys.stderr) -> None:
+    print(NOTICE.rstrip(), file=stream)
+
+
 def main(argv: list[str] | None = None) -> int:
+    print_notice()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
 

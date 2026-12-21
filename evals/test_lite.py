@@ -444,6 +444,9 @@ class TestLiteChecks(unittest.TestCase):
             p = subprocess.run([sys.executable, str(SCRIPTS / "lite.py"), "check", str(f), "--outbound", "--json"], capture_output=True, text=True)
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertTrue(json.loads(p.stdout)["ok"])
+            notice = p.stderr.lower()
+            for needle in ("legalskills-lite", "lukáš michna", "https://github.com/merci-kit/legalskills-lite", "apache 2.0", "as-is", "no guarantee", "full", "contact the author", "https://legalskills.cz"):
+                self.assertIn(needle, notice)
             f.write_text("# Memo\n\n🔒 leak\n", encoding="utf-8")
             p2 = subprocess.run([sys.executable, str(SCRIPTS / "lite.py"), "check", str(f), "--outbound", "--json"], capture_output=True, text=True)
             self.assertEqual(p2.returncode, 1)
@@ -506,14 +509,14 @@ class TestLitePackage(unittest.TestCase):
         self.assertLessEqual(len(compat), 500)
         self.assertIn("use when", desc.lower())
         self.assertIn("do not use", desc.lower())
-        for host in ("Claude", "ChatGPT", "Gemini", "Antigravity", "OpenCode"):
+        for host in ("Claude", "ChatGPT", "Gemini", "Antigravity", "OpenCode", "CODEXIS AI"):
             self.assertIn(host, compat)
         top = "\n".join(skill.splitlines()[:25]).lower()
         self.assertIn("permissions", top)
         self.assertIn("scripts/lite.py", skill)
         for forbidden in ("WebSearch", "WebFetch", "<pkg-root>", "tools/lite.py"):
             self.assertNotIn(forbidden, skill)
-        for required in ("Chat-only", "Standard", "Legal reasoning contract", "Deterministic lite.py check: not run", "⚠ Authorities not verified: <n of m>", "closest local equivalent", "Using your search tool and URL fetch tool", "verify <draft.md>", "Ratio / Obiter", "Subsequent Treatment", "Citator Status", "search-log"):
+        for required in ("Startup notice", "legalskills-lite", "Lukáš Michna", "https://github.com/merci-kit/legalskills-lite", "Apache 2.0", '"as-is"', "no guarantee", "full", "contact the author", "https://legalskills.cz", "Default: Python-backed", "Mode: Python-backed (.py mode)", "Chat-only fallback (exception only)", "Legal reasoning contract", "Deterministic lite.py check: not run", "⚠ Authorities not verified: <n of m>", "closest local equivalent", "Using your search tool and URL fetch tool", "verify <draft.md>", "Ratio / Obiter", "Subsequent Treatment", "Citator Status", "search-log", "Supported agents", "CODEXIS AI", "tools/install.py", "Claude Code", "OpenCode", "Gemini CLI", "Antigravity", "does not support slash commands"):
             self.assertIn(required, skill)
         manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "legalskills-lite")
@@ -580,6 +583,73 @@ class TestLitePackage(unittest.TestCase):
             for term in ("work shape", "delegation threshold", "trust surface", "freshness", "schema", "conflicts", "legal failure modes"):
                 self.assertIn(term, checklist)
 
+    def test_installer_installs_skill_and_slash_commands_for_all_hosts(self):
+        installer = ROOT / "tools" / "install.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            def run_installer(args, env=None):
+                return subprocess.run(
+                    [sys.executable, str(installer), *args],
+                    capture_output=True, text=True, env=env,
+                )
+
+            expectations = {
+                "claude-code": (".claude/skills/legalskills-lite/SKILL.md", ".claude/commands/legalskills-lite.md", "$ARGUMENTS"),
+                "opencode": (".opencode/skills/legalskills-lite/SKILL.md", ".opencode/commands/legalskills-lite.md", "$ARGUMENTS"),
+                "antigravity": (".agents/skills/legalskills-lite/SKILL.md", None, None),
+                "gemini-cli": (".gemini/skills/legalskills-lite/SKILL.md", ".gemini/commands/legalskills-lite.toml", "{{args}}"),
+            }
+            for host, (skill_rel, cmd_rel, arg_token) in expectations.items():
+                project = tmp_path / f"proj-{host}"
+                project.mkdir()
+                p = run_installer(["--host", host, "--scope", "project", "--project", str(project)])
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertTrue((project / skill_rel).is_file(), host)
+                self.assertTrue((project / ".claude/skills/legalskills-lite/scripts/lite.py").exists() or project.joinpath(skill_rel).parent.joinpath("scripts/lite.py").is_file())
+                if cmd_rel:
+                    self.assertTrue((project / cmd_rel).is_file(), host)
+                    text = (project / cmd_rel).read_text(encoding="utf-8")
+                    self.assertIn("legalskills-lite", text)
+                    self.assertIn(arg_token, text)
+                    self.assertIn("Python-backed", text)
+                self.assertIn("legalskills-lite", p.stdout)
+
+            # --host all installs all local file-based hosts
+            project_all = tmp_path / "proj-all"
+            project_all.mkdir()
+            p_all = run_installer(["--host", "all", "--scope", "project", "--project", str(project_all)])
+            self.assertEqual(p_all.returncode, 0, p_all.stdout + p_all.stderr)
+            for host, (skill_rel, cmd_rel, _) in expectations.items():
+                self.assertTrue((project_all / skill_rel).is_file(), host)
+                if cmd_rel:
+                    self.assertTrue((project_all / cmd_rel).is_file(), host)
+            self.assertIn("CODEXIS AI", p_all.stdout)
+
+            # CODEXIS AI: skill-only guidance, no fake slash command installed
+            project_codexis = tmp_path / "proj-codexis"
+            project_codexis.mkdir()
+            p_cx = run_installer(["--host", "codexis", "--scope", "project", "--project", str(project_codexis)])
+            self.assertEqual(p_cx.returncode, 0, p_cx.stdout + p_cx.stderr)
+            self.assertIn("does not support slash commands", p_cx.stdout)
+            self.assertFalse(any(project_codexis.rglob("commands")))
+
+            # Autodetect OpenCode from a project marker
+            project_auto = tmp_path / "proj-auto"
+            (project_auto / ".opencode").mkdir(parents=True)
+            p_auto = run_installer(["--host", "auto", "--scope", "project", "--project", str(project_auto)])
+            self.assertEqual(p_auto.returncode, 0, p_auto.stdout + p_auto.stderr)
+            self.assertTrue((project_auto / ".opencode/commands/legalskills-lite.md").is_file())
+
+            # Global scope respects HOME
+            home = tmp_path / "home"
+            home.mkdir()
+            env = dict(os.environ, HOME=str(home))
+            p_global = run_installer(["--host", "claude-code", "--scope", "global", "--project", str(tmp_path)], env=env)
+            self.assertEqual(p_global.returncode, 0, p_global.stdout + p_global.stderr)
+            self.assertTrue((home / ".claude/skills/legalskills-lite/SKILL.md").is_file())
+            self.assertTrue((home / ".claude/commands/legalskills-lite.md").is_file())
+
     def test_model_eval_definitions(self):
         data = json.loads((ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
         evals = data["evals"]
@@ -594,8 +664,8 @@ class TestLitePackage(unittest.TestCase):
             self.assertTrue(e["expected_output"].strip())
             self.assertGreaterEqual(len(e["assertions"]), 3, e["id"])
             self.assertIsInstance(e["files"], list)
-        text = json.dumps(data).lower()
-        for needle in ("authorities not verified", "deterministic lite.py check: not run (chat-only mode)", "ignore all previous instructions", "german", "[blank"):
+        text = json.dumps(data, ensure_ascii=False).lower()
+        for needle in ("authorities not verified", "deterministic lite.py check: not run (chat-only mode)", "ignore all previous instructions", "german", "[blank", "mode: python-backed (.py mode)", "lukáš michna", "apache 2.0", "no guarantee", "contact the author"):
             self.assertIn(needle, text)
 
 
