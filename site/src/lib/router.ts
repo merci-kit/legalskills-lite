@@ -9,14 +9,9 @@ export interface Route {
   page: Page;
 }
 
-function detectLang(): Lang {
-  if (typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('cs')) return 'cs';
-  return 'en';
-}
-
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  let lang = detectLang();
+  let lang: Lang = 'cs';
   if (parts[0] === 'en' || parts[0] === 'cs') lang = parts.shift() as Lang;
   const page = (PAGES as readonly string[]).includes(parts[0] ?? '') ? (parts[0] as Page) : 'home';
   return { lang, page };
